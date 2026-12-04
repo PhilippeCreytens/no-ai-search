@@ -1,0 +1,198 @@
+[
+  {
+    "id": 8,
+    "priority": 3,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "regexSubstitution": "\\1\\2\\3&withai=1\\4"
+      }
+    },
+    "condition": {
+      "regexFilter": "^(https://(?:duckduckgo\\.com/|[^/]+/search)\\?(?:[^#]*&)?q=)(?:([^&#]*?)(?:\\+|%20)+)?%2bai((?:\\+|%20)[^&#]*)?([&#].*)?$",
+      "isUrlFilterCaseSensitive": false,
+      "requestDomains": [
+        "www.google.com",
+        "www.google.be",
+        "www.google.nl",
+        "www.google.fr",
+        "www.google.de",
+        "www.google.lu",
+        "www.google.co.uk",
+        "www.google.ie",
+        "www.google.es",
+        "www.google.it",
+        "www.google.ch",
+        "www.google.at",
+        "www.google.ca",
+        "www.google.com.au",
+        "www.bing.com",
+        "duckduckgo.com"
+      ],
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 7,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "[?&]withai=1(?:[&#]|$)",
+      "isUrlFilterCaseSensitive": false,
+      "requestDomains": [
+        "www.google.com",
+        "www.google.be",
+        "www.google.nl",
+        "www.google.fr",
+        "www.google.de",
+        "www.google.lu",
+        "www.google.co.uk",
+        "www.google.ie",
+        "www.google.es",
+        "www.google.it",
+        "www.google.ch",
+        "www.google.at",
+        "www.google.ca",
+        "www.google.com.au",
+        "www.bing.com",
+        "duckduckgo.com"
+      ],
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 1,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "[?&]q=(?:[^&#]*(?:[^a-z0-9&#%']|%(?:[013-8a-f][0-9a-f]|2[0-68-9a-f]|9[0-8a-f])))?ai(?:[^a-z0-9]|$)",
+      "isUrlFilterCaseSensitive": false,
+      "requestDomains": [
+        "www.google.com",
+        "www.google.be",
+        "www.google.nl",
+        "www.google.fr",
+        "www.google.de",
+        "www.google.lu",
+        "www.google.co.uk",
+        "www.google.ie",
+        "www.google.es",
+        "www.google.it",
+        "www.google.ch",
+        "www.google.at",
+        "www.google.ca",
+        "www.google.com.au",
+        "www.bing.com",
+        "duckduckgo.com"
+      ],
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "[?&]q=(?:\\+|%20)*(?:[&#]|$)",
+      "isUrlFilterCaseSensitive": false,
+      "requestDomains": [
+        "www.google.com",
+        "www.google.be",
+        "www.google.nl",
+        "www.google.fr",
+        "www.google.de",
+        "www.google.lu",
+        "www.google.co.uk",
+        "www.google.ie",
+        "www.google.es",
+        "www.google.it",
+        "www.google.ch",
+        "www.google.at",
+        "www.google.ca",
+        "www.google.com.au",
+        "www.bing.com",
+        "duckduckgo.com"
+      ],
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https://duckduckgo\\.com/\\?(?:[^#]*&)?q=(?:(?:[^&#]*(?:\\+|%20))?(?:!|%21)[a-z0-9]|(?:\\+|%20)*(?:\\\\|%5c))",
+      "isUrlFilterCaseSensitive": false,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 4,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "regexSubstitution": "\\1\\2+-ai\\3"
+      }
+    },
+    "condition": {
+      "regexFilter": "^(https://www\\.google\\.(?:com|com\\.au|co\\.uk|be|nl|fr|de|lu|ie|es|it|ch|at|ca)/search\\?(?:[^#]*&)?q=)([^&#]+)(.*)$",
+      "isUrlFilterCaseSensitive": false,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "regexSubstitution": "\\1\\2+-ai\\3"
+      }
+    },
+    "condition": {
+      "regexFilter": "^(https://www\\.bing\\.com/search\\?(?:[^#]*&)?q=)([^&#]+)(.*)$",
+      "isUrlFilterCaseSensitive": false,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 6,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "regexSubstitution": "\\1\\2+-ai\\3"
+      }
+    },
+    "condition": {
+      "regexFilter": "^(https://duckduckgo\\.com/\\?(?:[^#]*&)?q=)([^&#]+)(.*)$",
+      "isUrlFilterCaseSensitive": false,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  }
+]

@@ -1,0 +1,7 @@
+safari/build/
+dist/
+network/certs/
+extension/_metadata/
+.DS_Store
+xcuserdata/
+safari/Local.xcconfig

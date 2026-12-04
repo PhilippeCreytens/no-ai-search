@@ -1,0 +1,60 @@
+No AI Search
+============
+
+Adds " -ai" to your Google, Bing and DuckDuckGo searches, so they leave out
+the AI-generated answers. Want the AI answer for one search? Add +ai to it, or
+click "Show" in the little button on the results page.
+
+Works in Google Chrome, Microsoft Edge and Firefox. (For Safari there's a
+separate app.)
+
+Unzip this folder first. Then:
+
+
+ON A MAC
+--------
+1. Double-click "Install on Mac.command".
+
+   If your Mac says it can't verify the file: click Done, open
+   System Settings > Privacy & Security, scroll down, click "Open Anyway"
+   next to "Install on Mac.command", and confirm.
+
+   (Alternative: open Terminal, type   bash   followed by a space, drag
+   "Install on Mac.command" into the Terminal window, and press Return.)
+
+2. Pick your browser and follow the steps it shows.
+
+
+ON WINDOWS
+----------
+1. Double-click "Install on Windows.cmd".
+
+   If Windows shows "Windows protected your PC", click "More info" and then
+   "Run anyway". If it asks "Do you want to run this file?", click "Run".
+
+2. Pick your browser and follow the steps it shows.
+
+
+WHAT THE BROWSER ASKS YOU TO DO
+-------------------------------
+Browsers never let a script install an extension completely by itself:
+- Chrome and Edge: type chrome://extensions (Edge: edge://extensions) in the
+  address bar, turn on "Developer mode" and click "Load unpacked" once.
+  The installer puts everything in place and tells you exactly what to click.
+- Firefox: click "Add" when Firefox asks.
+
+
+GOOD TO KNOW
+------------
+- Turn it off for a while: click the extensions (puzzle-piece) icon in the
+  toolbar, then "No AI Search", and untick the switch.
+- Updating: run the installer from the newer download.
+  In Chrome and Edge, then click the reload icon on "No AI Search" on the
+  extensions page. Firefox asks you to confirm the update.
+- Remove it: Chrome chrome://extensions, Edge edge://extensions,
+  Firefox about:addons. Click "Remove" there.
+- Chrome and Edge may sometimes mention that you have an extension installed
+  in developer mode. That's expected for extensions that don't come from their
+  stores. Keep it if you want to keep using No AI Search.
+- Privacy: it works entirely inside your browser. It collects nothing and
+  sends nothing anywhere.
