@@ -86,14 +86,14 @@ When you run the shell script it builds the tests and writes the extensions to `
 | `No-AI-Search-Installer-<version>.zip` | **An installer.** The extension plus `Install on Mac.command`, `Install on Windows.cmd` and `READ ME FIRST.txt`. |
 | `no-ai-search-<version>-chromium.zip` | Upload to the Chrome Web Store or Microsoft Edge Add-ons. |
 | `no-ai-search-<version>-firefox.zip` | Firefox build (unsigned), checked with Mozilla's validator during the build. |
-| `no-ai-search-<version>.xpi` | Firefox build signed by Mozilla. Only created when signing keys are given, see below. |
+| `no-ai-search-<version>.xpi` | Firefox build signed by Mozilla. Please put the file here if you want to create an isntaller that includes the xpi file. |
 
 #### IMPORTANT
 Bump `"version"` in `extension/manifest.json` for every release.
 
 ### Firefox signing
 Firefox only installs extensions signed by Mozilla, even ones that never appear in  its store. Signing is free, and **unlisted** signing doesn't publish anything:
-1. Create an account at [addons.mozilla.org](https://addons.mozilla.org) and generate API keys at click on `submit a New Add-on`.
+1. Create an account at [addons.mozilla.org](https://addons.mozilla.org) and click on `submit a New Add-on`.
 2. It will now ask you *How to Distribute this Version* so select the option `On your own`. 
 3. Upload the `no-ai-search-<version>-firefox.zip`
 
