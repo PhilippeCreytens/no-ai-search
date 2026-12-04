@@ -32,7 +32,9 @@ Having this extension on by default will **always** add the **-ai** to the end o
 - It's a side effect of the search engines, not a feature. The search engines could change this at any time.
 
 ## How to install
-Unzip `No-AI-Search-Installer-<version>.zip`. This contains an `Install on Mac.command` for Mac users and an `Install on Windows.cmd` for Windows users. Run the installer for the computer's system. This will find Chrome, Edge and Firefox and ask which one to install in. Browsers never let a script install an extension entirely by itself, so each one needs one confirmation:
+You can download the latest release from the [releases page](https://github.com/PhilippeCreytens/no-ai-search/releases/latest) or you can build the extension yourself, which is explained [here](#building).
+
+Once that is done, unzip `No-AI-Search-Installer-<version>.zip`. This contains an `Install on Mac.command` for Mac users and an `Install on Windows.cmd` for Windows users. Run the installer for the computer's system. This will find Chrome, Edge and Firefox and ask which one to install in. Browsers never let a script install an extension entirely by itself, so each one needs one confirmation:
 - **Chrome / Edge:** the installer copies the extension to a fixed folder (`~/Library/Application Support/No AI Search/extension` on Mac, `%LOCALAPPDATA%\No AI Search\extension` on Windows), puts the path on the clipboard and opens the browser. You type `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and paste the path. Browsers ignore these addresses when a script passes them in, so the typing step can't be skipped.
 - **Firefox:** Firefox asks "Add No AI Search?" and you click **Add**.
 
