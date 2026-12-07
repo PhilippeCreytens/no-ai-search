@@ -27,7 +27,8 @@
         "www.google.ca",
         "www.google.com.au",
         "www.bing.com",
-        "duckduckgo.com"
+        "duckduckgo.com",
+        "search.brave.com"
       ],
       "resourceTypes": [
         "main_frame"
@@ -59,7 +60,8 @@
         "www.google.ca",
         "www.google.com.au",
         "www.bing.com",
-        "duckduckgo.com"
+        "duckduckgo.com",
+        "search.brave.com"
       ],
       "resourceTypes": [
         "main_frame"
@@ -190,6 +192,54 @@
     "condition": {
       "regexFilter": "^(https://duckduckgo\\.com/\\?(?:[^#]*&)?q=)([^&#]+)(.*)$",
       "isUrlFilterCaseSensitive": false,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 9,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https://search\\.brave\\.com/search\\?(?:[^#]*&)?summary=0(?:[&#]|$)",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 10,
+    "priority": 2,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "regexSubstitution": "\\1summary=0\\2"
+      }
+    },
+    "condition": {
+      "regexFilter": "^(https://search\\.brave\\.com/search\\?(?:[^#]*&)?)summary=[^&#]*(.*)$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 11,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "regexSubstitution": "\\1&summary=0\\2"
+      }
+    },
+    "condition": {
+      "regexFilter": "^(https://search\\.brave\\.com/search\\?[^#]+)(#.*)?$",
+      "isUrlFilterCaseSensitive": true,
       "resourceTypes": [
         "main_frame"
       ]

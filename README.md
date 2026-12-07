@@ -1,6 +1,6 @@
 # No AI Search
 
-A Browser extension for Chrome, Edge, Firefox and Safari that adds ` -ai` to searches on Google, Bing and DuckDuckGo, so `my amazing search query` becomes `my amazing search query -ai`.
+A Browser extension for Chrome, Edge, Firefox and Safari that adds ` -ai` to searches on Google, Bing and DuckDuckGo, so `my amazing search query` becomes `my amazing search query -ai`. On Brave Search it adds `summary=0` to the search address instead, which turns off Brave's AI summary.
 
 ## About the extension
 ### What does it do
@@ -11,6 +11,8 @@ When you search something on Google, Bing or DuckDuckGo an AI generated answer i
 * Increases loadtime of the page itself.
 
 This small extension tries to fix this by adding a **-ai** at the end of your query which, as of date, filters out all the ai replies generated from your query giving you an often faster and always cleaner overview of the page.  
+
+**Brave Search** (`search.brave.com`) is handled differently: every search gets `summary=0` in its address, which tells Brave not to show its AI summary. The query itself is not changed, so this also applies to searches about AI. The Show/Hide button and `+ai` work the same way as on the other engines.
 
 ### What does it leave alone
 - **Queries that already mention AI as a word.** That includes `what is ai`, `AI news` and anything that already has `-ai`. Adding `-ai` would hide the very results you're looking for. Words that only contain the letters (`openai`, `thai`, `said`) and French `j'ai` still get `-ai` added. The Italian word "ai" (`vicino ainavigli`) can't be told apart from AI, so those searches are left alone.
@@ -60,7 +62,7 @@ Run the script again after changing the extension files. Use the script rather t
 3. In Xcode, open `safari/No AI Search/No AI Search.xcodeproj`. Pick the **No AI Search (iOS)**
    scheme and your iPhone as the destination, then press **Run** (⌘R).
 4. On the iPhone, go to **Settings → Apps → Safari → Extensions → No AI Search** and turn it on.
-   Set its website access to allow Google, Bing and DuckDuckGo (or all websites).
+   Set its website access to allow Google, Bing, DuckDuckGo and Brave Search (or all websites).
 5. The on/off switch is in Safari's extensions menu (the puzzle icon in the address bar).
 
 The install lasts as long as the developer team's provisioning profile, which is about a year. After that, run it from Xcode again.
@@ -73,7 +75,7 @@ On a browser without the extension, set its search engine to `https://www.google
 - **Chrome, Edge and Firefox** (and Brave, Arc): They use `declarativeNetRequest` rules (`rules.json`) which rewrite the URL before the request is sent. Nothing flashes and the search engine never receives the query without `-ai`. The content script also runs as a backup and adds the Show/Hide button.
 - **Safari**: Safari's support for these rules is more limited, so a content script (`content.js` + `noai.js`) redirects as soon as the results page starts loading. This means you may see a very brief reload.
 
-Supported search pages: `www.google.com` plus the `.be .nl .fr .de .lu .co.uk .ie .es .it .ch .at .ca .com.au` sites, `www.bing.com/search`, and `duckduckgo.com/?q=`. To add another Google country site, add it to `host_permissions` and `content_scripts.matches` in `manifest.json`, `GOOGLE_HOSTS` in `noai.js`, and in `rules.json` to every `requestDomains` list and the Google redirect rule (id 4). The tests check that all of them agree. For Safari, the Xcode project lists the extension's files one by one, so a new file in `extension/` also has to be added there.
+Supported search pages: `www.google.com` plus the `.be .nl .fr .de .lu .co.uk .ie .es .it .ch .at .ca .com.au` sites, `www.bing.com/search`, `duckduckgo.com/?q=`, and `search.brave.com/search` (`summary=0`, rules 9–11 in `rules.json`; it shares only the `withai=1` and `+ai` rules with the other engines). To add another Google country site, add it to `host_permissions` and `content_scripts.matches` in `manifest.json`, `GOOGLE_HOSTS` in `noai.js`, and in `rules.json` to every `requestDomains` list and the Google redirect rule (id 4). The tests check that all of them agree. For Safari, the Xcode project lists the extension's files one by one, so a new file in `extension/` also has to be added there.
 
 ### Building
 ```

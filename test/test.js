@@ -3,7 +3,7 @@ const assert = require('node:assert');
 const path = require('node:path');
 const rules = require(path.join(__dirname, '../extension/rules.json'));
 const manifest = require(path.join(__dirname, '../extension/manifest.json'));
-const { noAiUrl, toggleFor, GOOGLE_HOSTS } = require(path.join(__dirname, '../extension/noai.js'));
+const { noAiUrl, toggleFor, GOOGLE_HOSTS, BRAVE_HOST } = require(path.join(__dirname, '../extension/noai.js'));
 
 // Minimal simulation of Chrome's declarativeNetRequest for these rules:
 // the highest-priority matching rule wins; at equal priority allow beats redirect.
@@ -164,6 +164,77 @@ for (const [input, want] of [
   n++;
 }
 
+// Brave Search: every search gets summary=0 (no "-ai"), searches about AI too.
+// [input, expected search string after rewrite, or null for "leave alone"]
+const B = 'https://search.brave.com/search';
+const braveCases = [
+  [`${B}?q=best+pizza&source=web`, '?q=best+pizza&source=web&summary=0'],
+  [`${B}?q=what+is+ai`, '?q=what+is+ai&summary=0'],
+  [`${B}?q=caf%E9&a=%zz`, '?q=caf%E9&a=%zz&summary=0'],
+  [`${B}?q=x#frag`, '?q=x&summary=0'],
+  [`${B}?q=`, '?q=&summary=0'],
+  [`${B}?source=web`, '?source=web&summary=0'],
+  // A summary value other than 0 is replaced where it stands.
+  [`${B}?q=pizza&summary=1&source=web`, '?q=pizza&summary=0&source=web'],
+  [`${B}?summary=&q=pizza`, '?summary=0&q=pizza'],
+  // Already off, or AI kept for this search -> untouched
+  [`${B}?q=pizza&summary=0`, null],
+  [`${B}?summary=0&q=pizza&source=web`, null],
+  [`${B}?q=pizza&summary=1&withai=1`, null],
+  [`${B}?q=pizza&withai=1`, null],
+  // Not a Brave search page
+  ['https://search.brave.com/', null],
+  ['https://search.brave.com/images?q=pizza', null],
+  [`${B}`, null],
+  ['https://search.brave.com.evil.com/search?q=pizza', null],
+  ['https://brave.com/search?q=pizza', null],
+  ['http://search.brave.com/search?q=pizza', null],
+];
+for (const [input, want] of braveCases) {
+  for (const [name, fn] of [['rules', dnr], ['content script', noAiUrl]]) {
+    const out = fn(input);
+    if (want === null) {
+      assert.strictEqual(out, null, `${name}: should not touch ${input}, got ${out}`);
+    } else {
+      assert.ok(out, `${name}: should rewrite ${input}`);
+      const url = new URL(out);
+      assert.strictEqual(url.search, want, `${name}: ${input} -> ${out}`);
+      assert.strictEqual(url.hash, new URL(input).hash, `${name}: lost the fragment of ${input}`);
+      assert.strictEqual(fn(out), null, `${name}: rewritten URL must not be rewritten again: ${out}`);
+    }
+    n++;
+  }
+}
+// "+ai" = keep the AI summary this time (the rules and the content script put
+// withai=1 in different places, as on the other engines).
+for (const fn of [dnr, noAiUrl]) {
+  const out = fn(`${B}?q=best+pizza+%2Bai&source=web`);
+  const p = new URL(out).searchParams;
+  assert.deepStrictEqual([p.get('q'), p.get('source'), p.get('withai'), p.get('summary')], ['best pizza', 'web', '1', null], out);
+  assert.strictEqual(fn(out), null, `${out} rewritten twice`);
+  n++;
+}
+// The Brave button flips summary=0 (AI hidden) and summary=1&withai=1 (AI shown).
+for (const input of [`${B}?q=pizza&source=web`, `${B}?q=pizza&summary=1&source=web`, `${B}?q=what+is+ai`]) {
+  const hidden = noAiUrl(input);
+  const show = toggleFor(hidden);
+  assert.strictEqual(show.aiHidden, true, `button on ${hidden} should offer Show`);
+  const shown = new URL(show.href).searchParams;
+  assert.strictEqual(shown.get('summary'), '1', `Show from ${hidden}`);
+  assert.strictEqual(shown.get('withai'), '1', `Show from ${hidden}`);
+  assert.strictEqual(shown.get('q'), new URL(input).searchParams.get('q'), `Show from ${hidden}`);
+  assert.strictEqual(dnr(show.href), null, `rules must leave ${show.href} alone`);
+  assert.strictEqual(noAiUrl(show.href), null, `content script must leave ${show.href} alone`);
+
+  const hide = toggleFor(show.href);
+  assert.strictEqual(hide.aiHidden, false, `button on ${show.href} should offer Hide`);
+  assert.strictEqual(hide.href, hidden, `Hide from ${show.href}`);
+  assert.strictEqual(dnr(hide.href), null);
+  assert.strictEqual(noAiUrl(hide.href), null);
+  n += 2;
+}
+assert.strictEqual(toggleFor(`${B}?q=+&summary=0`), null, 'no button on blank Brave searches');
+
 assert.strictEqual(toggleFor('https://www.google.com/maps?q=x'), null, 'no button off search pages');
 assert.strictEqual(toggleFor('https://www.google.com/search?q=+'), null, 'no button on blank searches');
 
@@ -179,11 +250,16 @@ for (const host of GOOGLE_HOSTS) {
   assert.ok(matches.includes(`https://${host}/search*`), `manifest is missing ${host}`);
   assert.ok(dnr(`https://${host}/search?q=x`), `rules.json is missing ${host}`);
 }
+assert.ok(matches.includes(`https://${BRAVE_HOST}/search*`), `manifest is missing ${BRAVE_HOST}`);
+assert.ok(manifest.host_permissions.includes(`https://${BRAVE_HOST}/*`), `host_permissions is missing ${BRAVE_HOST}`);
 const manifestGoogle = matches.filter((m) => m.includes('google'));
 assert.strictEqual(manifestGoogle.length, GOOGLE_HOSTS.length, 'manifest has Google sites noai.js does not know');
+// Brave only shares the withai=1 and "+ai" rules: the others are about "-ai".
+const BRAVE_RULES = [7, 8];
 for (const r of rules) {
   if (r.condition.requestDomains) {
-    assert.deepStrictEqual([...r.condition.requestDomains].sort(), [...allHosts].sort(), `rule ${r.id} domains`);
+    const want = BRAVE_RULES.includes(r.id) ? [...allHosts, BRAVE_HOST] : allHosts;
+    assert.deepStrictEqual([...r.condition.requestDomains].sort(), [...want].sort(), `rule ${r.id} domains`);
   }
 }
 

@@ -2,7 +2,7 @@ No AI Search
 ============
 
 Adds " -ai" to your Google, Bing and DuckDuckGo searches, so they leave out
-the AI-generated answers. Want the AI answer for one search? Add +ai to it, or
+the AI-generated answers. On Brave Search it turns off the AI summary. Want the AI answer for one search? Add +ai to it, or
 click "Show" in the little button on the results page.
 
 Works in Google Chrome, Microsoft Edge and Firefox. (For Safari there's a

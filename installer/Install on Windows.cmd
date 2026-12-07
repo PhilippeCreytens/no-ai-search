@@ -123,7 +123,7 @@ goto :eof
 :finished
 echo.
 if "%INSTALLED%"=="1" (
-  echo Once you've done the steps above, your Google, Bing and DuckDuckGo searches get " -ai".
+  echo Once you've done the steps above, your Google, Bing and DuckDuckGo searches get " -ai", and Brave Search hides its AI summary.
 ) else (
   echo Nothing was installed.
 )

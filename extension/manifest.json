@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "No AI Search",
-  "version": "1.0.1",
-  "description": "Appends \" -ai\" to your Google, Bing and DuckDuckGo searches.",
+  "version": "1.2.0",
+  "description": "Appends \" -ai\" to your Google, Bing and DuckDuckGo searches, and turns off the AI summary on Brave Search.",
   "permissions": ["declarativeNetRequest", "storage"],
   "host_permissions": [
     "https://www.google.com/*",
@@ -20,7 +20,8 @@
     "https://www.google.ca/*",
     "https://www.google.com.au/*",
     "https://www.bing.com/*",
-    "https://duckduckgo.com/*"
+    "https://duckduckgo.com/*",
+    "https://search.brave.com/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -48,7 +49,8 @@
         "https://www.google.ca/search*",
         "https://www.google.com.au/search*",
         "https://www.bing.com/search*",
-        "https://duckduckgo.com/*"
+        "https://duckduckgo.com/*",
+        "https://search.brave.com/search*"
       ],
       "js": ["noai.js", "content.js"],
       "run_at": "document_start"

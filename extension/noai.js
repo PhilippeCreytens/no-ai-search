@@ -9,6 +9,11 @@
     'www.google.ca', 'www.google.com.au',
   ];
 
+  // Brave Search shows its AI summary unless the URL says summary=0, so on
+  // Brave every search gets summary=0 instead of "-ai".
+  const BRAVE_HOST = 'search.brave.com';
+  const SUMMARY_PARAM = 'summary';
+
   // Marks "keep AI answers for this one search". The search engines ignore it.
   const KEEP_PARAM = 'withai';
 
@@ -45,6 +50,7 @@
     const { hostname: host, pathname: path } = url;
     const isSearch =
       GOOGLE_HOSTS.includes(host) || host === 'www.bing.com' ? path === '/search'
+      : host === BRAVE_HOST ? path === '/search' && url.search !== ''
       : host === 'duckduckgo.com' ? path === '/'
       : false;
     if (!isSearch) return null;
@@ -63,7 +69,9 @@
       utf8 = false;
     }
     const keep = new URLSearchParams(url.search).get(KEEP_PARAM) === '1';
-    return { url, parts, qi, raw, q, utf8, keep };
+    const brave = host === BRAVE_HOST;
+    const noSummary = parts.includes(SUMMARY_PARAM + '=0');
+    return { url, parts, qi, raw, q, utf8, keep, brave, noSummary };
   }
 
   // The URL with a new raw q value, and with or without withai=1.
@@ -74,6 +82,20 @@
     if (keep) parts.push(KEEP_PARAM + '=1');
     const url = new URL(s.url.href);
     url.search = parts.join('&');
+    return url.href;
+  }
+
+  // Brave: the URL with summary=<value>, replacing any summary parameter in
+  // place (like the rules do), or appended when there is none; without
+  // withai=1 when the summary is turned off.
+  function withSummary(s, value) {
+    const parts = s.parts.filter((p) => p && (value !== '0' || paramName(p) !== KEEP_PARAM));
+    const set = SUMMARY_PARAM + '=' + value;
+    const hasSummary = parts.some((p) => paramName(p) === SUMMARY_PARAM);
+    const next = hasSummary ? parts.map((p) => (paramName(p) === SUMMARY_PARAM ? set : p)) : [...parts, set];
+    if (value !== '0' && !s.keep) next.push(KEEP_PARAM + '=1');
+    const url = new URL(s.url.href);
+    url.search = next.join('&');
     return url.href;
   }
 
@@ -90,6 +112,7 @@
       return rebuild(s, rawQ, true);
     }
     if (s.keep) return null;
+    if (s.brave) return s.noSummary ? null : withSummary(s, '0');
     if (!q.trim() || HAS_AI_WORD.test(q)) return null;
     if (s.url.hostname === 'duckduckgo.com' && DDG_SHORTCUT.test(q)) return null;
 
@@ -101,13 +124,18 @@
   function toggleFor(href) {
     const s = parseSearch(href);
     if (!s || !s.q.trim()) return null;
+    if (s.brave) {
+      return s.noSummary
+        ? { aiHidden: true, href: withSummary(s, '1') }
+        : { aiHidden: false, href: withSummary(s, '0') };
+    }
     const aiHidden = !!s.q.match(MINUS_AI);
     if (!aiHidden) return { aiHidden, href: rebuild(s, withMinusAi(s), false) };
     const rawQ = s.utf8 ? encodeQ(tidy(s.q.replace(MINUS_AI, ' '))) : rawTidy(s.raw.replace(RAW_MINUS_AI, '$1'));
     return { aiHidden, href: rebuild(s, rawQ, true) };
   }
 
-  const api = { noAiUrl, toggleFor, GOOGLE_HOSTS };
+  const api = { noAiUrl, toggleFor, GOOGLE_HOSTS, BRAVE_HOST };
   root.NoAI = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

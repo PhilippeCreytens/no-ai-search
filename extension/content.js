@@ -75,9 +75,10 @@
         toggle.aiHidden ? 'AI hidden · ' : 'AI shown · ',
         el('b', { textContent: toggle.aiHidden ? 'Show' : 'Hide' }),
       );
+      const brave = location.hostname === 'search.brave.com';
       flip.title = toggle.aiHidden
         ? 'Run this search again with AI answers'
-        : 'Run this search again with “-ai”';
+        : brave ? 'Run this search again without the AI summary' : 'Run this search again with “-ai”';
     };
     render();
     const timer = setInterval(render, 1000);
