@@ -135,7 +135,28 @@
     return { aiHidden, href: rebuild(s, rawQ, true) };
   }
 
-  const api = { noAiUrl, toggleFor, GOOGLE_HOSTS, BRAVE_HOST };
+  // The Google home page, where google-home.js hides the "AI Mode" button.
+  function isGoogleHome(href) {
+    let url;
+    try {
+      url = new URL(href);
+    } catch {
+      return false;
+    }
+    return url.protocol === 'https:' && GOOGLE_HOSTS.includes(url.hostname) &&
+      (url.pathname === '/' || url.pathname === '/webhp');
+  }
+
+  // The "AI Mode" label in the languages of the Google sites above. Only the
+  // English one has been checked on the live page.
+  const AI_MODE_LABELS = ['ai mode', 'ai-modus', 'ki-modus', 'mode ia', 'modo ia', 'modalità ai'];
+  const isAiModeLabel = (text) =>
+    AI_MODE_LABELS.includes(text.replace(/[‐‑]/g, '-').replace(/\s+/g, ' ').trim().toLowerCase());
+
+  // A link to AI Mode (/search?udm=50), whatever its label says.
+  const isAiModeLink = (href) => /[?&]udm=50(?:[&#]|$)/.test(href);
+
+  const api = { noAiUrl, toggleFor, isGoogleHome, isAiModeLabel, isAiModeLink, GOOGLE_HOSTS, BRAVE_HOST };
   root.NoAI = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

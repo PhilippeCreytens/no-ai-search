@@ -18,6 +18,7 @@
       padding: 14px 16px;
       cursor: pointer;
     }
+    label.more { border-top: 1px solid rgba(127, 127, 127, 0.25); }
     strong { display: block; font-size: 14px; }
     small { opacity: 0.7; }
     input { width: 18px; height: 18px; flex: none; margin: 0; }
@@ -38,6 +39,13 @@
       <small>Add “-ai” to Google, Bing and DuckDuckGo searches, and turn off Brave Search’s AI summary</small>
     </span>
     <input type="checkbox" id="enabled">
+  </label>
+  <label class="more">
+    <span>
+      <strong>Hide Gemini</strong>
+      <small>Hide the Gemini buttons in Gmail, Docs, Drive, Calendar, Meet, Chat and Keep</small>
+    </span>
+    <input type="checkbox" id="hideGemini">
   </label>
   <p>Want AI answers for one search? Add <code>+ai</code> to it, or use the
     <b>Show</b> button on the results page.</p>

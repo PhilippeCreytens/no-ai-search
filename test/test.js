@@ -3,7 +3,7 @@ const assert = require('node:assert');
 const path = require('node:path');
 const rules = require(path.join(__dirname, '../extension/rules.json'));
 const manifest = require(path.join(__dirname, '../extension/manifest.json'));
-const { noAiUrl, toggleFor, GOOGLE_HOSTS, BRAVE_HOST } = require(path.join(__dirname, '../extension/noai.js'));
+const { noAiUrl, toggleFor, isGoogleHome, isAiModeLabel, isAiModeLink, GOOGLE_HOSTS, BRAVE_HOST } = require(path.join(__dirname, '../extension/noai.js'));
 
 // Minimal simulation of Chrome's declarativeNetRequest for these rules:
 // the highest-priority matching rule wins; at equal priority allow beats redirect.
@@ -262,5 +262,62 @@ for (const r of rules) {
     assert.deepStrictEqual([...r.condition.requestDomains].sort(), [...want].sort(), `rule ${r.id} domains`);
   }
 }
+
+// Google home page: the "AI Mode" button is hidden there.
+for (const [href, want] of [
+  ['https://www.google.com/', true],
+  ['https://www.google.be/?hl=nl', true],
+  ['https://www.google.com/webhp?hl=en', true],
+  ['https://www.google.com.au/#frag', true],
+  ['https://www.google.com/search?q=pizza', false],
+  ['https://www.google.com/maps', false],
+  ['http://www.google.com/', false],
+  ['https://www.google.com.evil.com/', false],
+  ['https://mail.google.com/', false],
+  ['not a url', false],
+]) {
+  assert.strictEqual(isGoogleHome(href), want, `isGoogleHome(${href})`);
+  n++;
+}
+for (const [text, want] of [
+  ['AI Mode', true],
+  ['  AI Mode\n', true],
+  ['ai mode', true],
+  ['AI-modus', true],
+  ['AI‑modus', true],
+  ['KI-Modus', true],
+  ['Mode IA', true],
+  ['Modalità AI', true],
+  ['AI Mode is here', false],
+  ['Try AI Mode', false],
+  ['AI', false],
+  ['', false],
+]) {
+  assert.strictEqual(isAiModeLabel(text), want, `isAiModeLabel(${JSON.stringify(text)})`);
+  n++;
+}
+for (const [href, want] of [
+  ['https://www.google.com/search?udm=50', true],
+  ['https://www.google.com/search?q=x&udm=50&hl=en', true],
+  ['https://www.google.com/search?udm=50#x', true],
+  ['https://www.google.com/search?udm=500', false],
+  ['https://www.google.com/search?xudm=50', false],
+  ['https://www.google.com/search?udm=14', false],
+]) {
+  assert.strictEqual(isAiModeLink(href), want, `isAiModeLink(${href})`);
+  n++;
+}
+// The home-page script runs on every Google site in GOOGLE_HOSTS.
+const home = manifest.content_scripts.find((c) => c.js.includes('google-home.js'));
+assert.deepStrictEqual(home.matches, GOOGLE_HOSTS.map((h) => `https://${h}/*`), 'google-home.js matches');
+assert.deepStrictEqual(home.js, ['noai.js', 'google-home.js']);
+for (const m of home.matches) assert.ok(manifest.host_permissions.includes(m), `missing host permission for ${m}`);
+
+// Gemini buttons are hidden on the Workspace apps, never on Gemini itself.
+const WORKSPACE_HOSTS = ['mail', 'docs', 'drive', 'calendar', 'meet', 'chat', 'keep'].map((h) => `${h}.google.com`);
+const gemini = manifest.content_scripts.find((c) => c.js.includes('gemini.js'));
+assert.deepStrictEqual(gemini.matches, WORKSPACE_HOSTS.map((h) => `https://${h}/*`), 'gemini.js matches');
+for (const m of gemini.matches) assert.ok(manifest.host_permissions.includes(m), `missing host permission for ${m}`);
+assert.ok(!JSON.stringify(manifest).includes('gemini.google.com'), 'never runs on gemini.google.com');
 
 console.log(`All ${n} checks passed.`);

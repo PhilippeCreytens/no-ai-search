@@ -122,6 +122,18 @@
                 "No AI Search Extension (iOS)/resources",
                 "No AI Search Extension (macOS)/resources",
               ],
+            }, {
+              "path": "../../../extension/google-home.js",
+              "target-membership": [
+                "No AI Search Extension (iOS)/resources",
+                "No AI Search Extension (macOS)/resources",
+              ],
+            }, {
+              "path": "../../../extension/gemini.js",
+              "target-membership": [
+                "No AI Search Extension (iOS)/resources",
+                "No AI Search Extension (macOS)/resources",
+              ],
             },
           ],
         }, {

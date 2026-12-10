@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "No AI Search",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Appends \" -ai\" to your Google, Bing and DuckDuckGo searches, and turns off the AI summary on Brave Search.",
   "permissions": ["declarativeNetRequest", "storage"],
   "host_permissions": [
@@ -21,7 +21,14 @@
     "https://www.google.com.au/*",
     "https://www.bing.com/*",
     "https://duckduckgo.com/*",
-    "https://search.brave.com/*"
+    "https://search.brave.com/*",
+    "https://mail.google.com/*",
+    "https://docs.google.com/*",
+    "https://drive.google.com/*",
+    "https://calendar.google.com/*",
+    "https://meet.google.com/*",
+    "https://chat.google.com/*",
+    "https://keep.google.com/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -53,6 +60,39 @@
         "https://search.brave.com/search*"
       ],
       "js": ["noai.js", "content.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.google.com/*",
+        "https://www.google.be/*",
+        "https://www.google.nl/*",
+        "https://www.google.fr/*",
+        "https://www.google.de/*",
+        "https://www.google.lu/*",
+        "https://www.google.co.uk/*",
+        "https://www.google.ie/*",
+        "https://www.google.es/*",
+        "https://www.google.it/*",
+        "https://www.google.ch/*",
+        "https://www.google.at/*",
+        "https://www.google.ca/*",
+        "https://www.google.com.au/*"
+      ],
+      "js": ["noai.js", "google-home.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://mail.google.com/*",
+        "https://docs.google.com/*",
+        "https://drive.google.com/*",
+        "https://calendar.google.com/*",
+        "https://meet.google.com/*",
+        "https://chat.google.com/*",
+        "https://keep.google.com/*"
+      ],
+      "js": ["gemini.js"],
       "run_at": "document_start"
     }
   ],
